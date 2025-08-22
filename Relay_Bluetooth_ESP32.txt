@@ -1,0 +1,41 @@
+#include <BluetoothSerial.h>
+
+// Define relay pin
+#define RELAY_PIN 13  // GPIO 13 for relay (active LOW)
+
+// Initialize Bluetooth Serial
+BluetoothSerial SerialBT;
+
+void setup() {
+  // Initialize serial for debugging
+  Serial.begin(115200);
+  
+  // Set relay pin as output and initial state OFF
+  pinMode(RELAY_PIN, OUTPUT);
+  digitalWrite(RELAY_PIN, HIGH);  // OFF initially (active LOW)
+  
+  // Initialize Bluetooth with device name
+  SerialBT.begin("ESP32_Relay_Control"); // Bluetooth device name
+  Serial.println("Bluetooth ready, connect to ESP32_Relay_Control");
+}
+
+void loop() {
+  // Check if data is received via Bluetooth
+  if (SerialBT.available()) {
+    char command = SerialBT.read();
+    
+    // Command '1' to turn relay ON
+    if (command == '1') {
+      digitalWrite(RELAY_PIN, LOW);  // Turn relay ON (active LOW)
+      SerialBT.println("Relay ON");
+      Serial.println("Relay ON");
+    }
+    // Command '0' to turn relay OFF
+    else if (command == '0') {
+      digitalWrite(RELAY_PIN, HIGH);  // Turn relay OFF
+      SerialBT.println("Relay OFF");
+      Serial.println("Relay OFF");
+    }
+  }
+  delay(20); // Small delay for stability
+}
